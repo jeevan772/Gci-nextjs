@@ -1,0 +1,22 @@
+{
+  "name": "Global Computer Institute (GCI)",
+  "short_name": "GCI Portal",
+  "description": "Global Computer Institute & Global Academy, Jalalabad (West) — Student & Principal Management Portal",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#155EEF",
+  "icons": [
+    {
+      "src": "/assets/gci-logo.webp",
+      "sizes": "192x192",
+      "type": "image/webp"
+    },
+    {
+      "src": "/assets/gci-logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}

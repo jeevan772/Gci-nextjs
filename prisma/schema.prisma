@@ -1,0 +1,263 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  INSTITUTE_ADMIN
+  RECEPTIONIST
+  ACCOUNTANT
+  TEACHER
+  STUDENT
+}
+
+enum PaymentChannel {
+  ONLINE
+  OFFLINE_CASH
+}
+
+enum AdmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id               String             @id @default(uuid())
+  email            String             @unique
+  passwordHash     String
+  fullName         String
+  role             Role               @default(STUDENT)
+  refreshTokenHash String?
+  isActive         Boolean            @default(true)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  studentProfile   Student?
+  staffProfile     Staff?
+  auditLogs        AuditLog[]
+  securityLogs     SecurityLoginLog[]
+}
+
+model Course {
+  id          String          @id @default(uuid())
+  code        String          @unique
+  title       String
+  category    String
+  duration    String
+  feeINR      Int
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  batches     Batch[]
+  enrollments Enrollment[]
+  admissions  Admission[]
+  materials   StudyMaterial[]
+  certificates Certificate[]
+}
+
+model Batch {
+  id          String       @id @default(uuid())
+  name        String
+  room        String
+  timing      String
+  capacity    Int          @default(25)
+  courseId    String
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  staffId     String?
+  faculty     Staff?       @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  enrollments Enrollment[]
+  timetables  Timetable[]
+  createdAt   DateTime     @default(now())
+  @@index([courseId])
+}
+
+model Student {
+  id           String        @id @default(uuid())
+  studentCode  String        @unique
+  userId       String        @unique
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName     String
+  phone        String
+  progressPct  Int           @default(0)
+  createdAt    DateTime      @default(now())
+  enrollments  Enrollment[]
+  attendance   Attendance[]
+  payments     FeePayment[]
+  results      ExamResult[]
+  certificates Certificate[]
+}
+
+model Enrollment {
+  id          String   @id @default(uuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  batchId     String?
+  batch       Batch?   @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  progressPct Int      @default(0)
+  enrolledAt  DateTime @default(now())
+  @@unique([studentId, courseId])
+  @@index([courseId])
+}
+
+model Staff {
+  id         String   @id @default(uuid())
+  staffCode  String   @unique
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName   String
+  title      String
+  department String
+  phone      String
+  isActive   Boolean  @default(true)
+  batches    Batch[]
+  createdAt  DateTime @default(now())
+}
+
+model Admission {
+  id          String          @id @default(uuid())
+  studentName String
+  phone       String
+  email       String?
+  courseId    String
+  course      Course          @relation(fields: [courseId], references: [id])
+  batchName   String
+  status      AdmissionStatus @default(PENDING)
+  createdAt   DateTime        @default(now())
+  @@index([status, createdAt])
+}
+
+model Attendance {
+  id        String   @id @default(uuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date      String
+  status    String
+  markedBy  String?
+  createdAt DateTime @default(now())
+  @@unique([studentId, date])
+  @@index([date])
+}
+
+model FeePayment {
+  id            String         @id @default(uuid())
+  studentId     String
+  student       Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  amountINR     Int
+  receiptNo     String         @unique
+  channel       PaymentChannel @default(ONLINE)
+  method        String         @default("UPI")
+  referenceNo     String?
+  idempotencyKey  String?        @unique
+  gatewayOrderId  String?
+  gatewayVerified Boolean        @default(false)
+  installmentNo Int            @default(1)
+  notes         String?
+  recordedBy    String?
+  paidAt        DateTime       @default(now())
+  @@index([studentId, paidAt])
+  @@index([channel])
+  @@index([referenceNo])
+}
+
+model ExamResult {
+  id        String   @id @default(uuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  examName  String
+  scorePct  Int
+  grade     String
+  examDate  DateTime @default(now())
+  @@index([studentId])
+}
+
+model Certificate {
+  id            String   @id @default(uuid())
+  certificateNo String   @unique
+  studentId     String
+  student       Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId      String
+  course        Course   @relation(fields: [courseId], references: [id])
+  grade         String
+  storageKey    String
+  originalName  String
+  mimeType      String   @default("application/pdf")
+  issuedBy      String
+  issuedAt      DateTime @default(now())
+  @@index([studentId])
+}
+
+model StudyMaterial {
+  id         String   @id @default(uuid())
+  courseId   String
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title      String
+  storageKey String
+  sizeBytes  Int
+  uploadedBy String
+  createdAt  DateTime @default(now())
+  @@index([courseId])
+}
+
+model Timetable {
+  id        String @id @default(uuid())
+  batchId   String
+  batch     Batch  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  dayOfWeek String
+  timeSlot  String
+  subject   String
+  room      String
+  @@index([batchId])
+}
+
+model Notification {
+  id         String   @id @default(uuid())
+  title      String
+  body       String
+  tag        String   @default("Notice")
+  targetRole Role?
+  createdBy  String
+  createdAt  DateTime @default(now())
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  detail    String?
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}
+
+model SecurityLoginLog {
+  id             String   @id @default(uuid())
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  emailAttempted String
+  ipHash         String
+  coarseLocation String?
+  consentGiven   Boolean  @default(false)
+  outcome        String
+  riskLevel      String   @default("LOW")
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  @@index([ipHash, createdAt])
+  @@index([expiresAt])
+}
+
+model BlockedIp {
+  id           String   @id @default(uuid())
+  ipHash       String   @unique
+  maskedIp     String
+  reason       String
+  blockedUntil DateTime
+  createdAt    DateTime @default(now())
+  @@index([blockedUntil])
+}
