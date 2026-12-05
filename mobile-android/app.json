@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Global Computer Institute",
+    "slug": "global-computer-institute",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#155EEF",
+      "resizeMode": "contain"
+    },
+    "android": {
+      "package": "in.edu.gci.jalalabad",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "backgroundColor": "#155EEF"
+      },
+      "permissions": [
+        "INTERNET",
+        "ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "extra": {
+      "apiBaseUrl": "http://10.0.2.2:4000/api/v1"
+    }
+  }
+}

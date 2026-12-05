@@ -1,24 +1,12 @@
-# Global Computer Institute (GCI) — Next.js Full-Stack + PWA
+# Global Computer Institute (GCI) — Enterprise Management Platform
 
-**Single-project Next.js 14 (App Router) + Prisma + PostgreSQL + PWA** — designed so you can deploy and run it directly from a **mobile phone** (Vercel + Neon PostgreSQL) or a laptop with **1 command**.
+**Jalalabad (West), Punjab • ISO 9001:2015 Certified • Government Recognized**
+Helpline: `98770-92062` • `85569-50470` • `98555-25945` • Email: `globalacademyjbd@gmail.com`
 
-## Mobile Phone Se 1-Click Deploy (Bina Laptop)
-1. **Free Database (Neon.tech)**: Mobile browser mein `neon.tech` par free PostgreSQL project banayein aur apna `DATABASE_URL` copy karein.
-2. **GitHub Upload**: `github.com` par nayi repository banayein aur is ZIP ke saare files upload karein.
-3. **Vercel Deploy**: `vercel.com` par GitHub repo import karein → Environment Variables mein `.env.example` wale variables (`DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `IP_HASH_SALT`, `PAYMENT_GATEWAY_WEBHOOK_SECRET`, `SEED_ADMIN_PASSWORD`) paste karein → **Deploy** dabayein.
-4. **Database Tables & Seed**: GitHub Codespaces (ya laptop terminal) mein 1 baar chalayein:
-   ```bash
-   npx prisma migrate deploy
-   npm run prisma:seed
-   ```
-5. **Android App Icon (PWA)**: Apne Android Chrome mein apna Vercel live link kholein → **3 dots (⋮) → Add to Home screen / Install app** — bilkul native Android app jaisa chalega!
+## Monorepo Structure
+- `backend/` — NestJS + Prisma + PostgreSQL + Redis API (13 RBAC modules, Security Shield, Online/Offline Cash fee slips, PDF certificates)
+- `frontend/` — React + TypeScript + Vite + Tailwind CSS + TanStack Query web portal
+- `mobile-android/` — React Native (Expo) + TypeScript Android application
+- `infra/` — Hardened Docker Compose, GitHub Actions CI/CD, PostgreSQL backup/restore scripts, and `k6` load testing
 
-## Laptop / Codespaces Par Local Run (1 Command)
-```bash
-cp .env.example .env.local
-npm install
-npx prisma migrate deploy
-npm run prisma:seed
-npm run dev
-```
-Open `http://localhost:3000`.
+See `AUDIT_AND_DEPLOYMENT.md` for full setup, security architecture, testing, and deployment commands.
